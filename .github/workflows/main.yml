@@ -22,20 +22,35 @@ jobs:
           flutter-version: '3.24.0'
           channel: 'stable'
 
-      - name: Locate user code before init
+      - name: Locate user files before init
         run: |
           FOUND_DART=$(find . -not -path "./.git/*" -name "main.dart" | head -n 1)
           if [ -z "$FOUND_DART" ]; then
-            echo "KHONG TIM THAY FILE main.dart TRONG KHO GITHUB!"
+            echo "KHONG TIM THAY main.dart!"
             exit 1
           fi
           cp "$FOUND_DART" /tmp/user_main.dart
+          FOUND_PUB=$(find . -not -path "./.git/*" -name "pubspec.yaml" | head -n 1)
+          if [ -n "$FOUND_PUB" ]; then cp "$FOUND_PUB" /tmp/user_pubspec.yaml; fi
 
       - name: Initialize Android project files
         run: flutter create --project-name goc_nhin_3d --platforms=android .
 
-      - name: Restore user main.dart
-        run: cp /tmp/user_main.dart lib/main.dart
+      - name: Restore user code & assets
+        run: |
+          cp /tmp/user_main.dart lib/main.dart
+          if [ -f /tmp/user_pubspec.yaml ]; then cp /tmp/user_pubspec.yaml pubspec.yaml; fi
+          mkdir -p assets/icon
+          for f in app_icon.png real_poster.jpg real_audio.m4a; do
+            FOUND=$(find . -not -path "./android/*" -not -path "./.git/*" -name "$f" | head -n 1)
+            if [ -n "$FOUND" ]; then
+              if [ "$f" = "app_icon.png" ]; then
+                cp "$FOUND" assets/icon/app_icon.png || true
+              else
+                cp "$FOUND" "assets/$f" || true
+              fi
+            fi
+          done
 
       - name: Set App Name to Góc nhìn 3D
         run: |
@@ -43,15 +58,6 @@ jobs:
 
       - name: Install dependencies & Generate Android Icon
         run: |
-          sed -i 's/ios: true/ios: false/g' pubspec.yaml || true
-          FOUND=$(find . -not -path "./android/*" -not -path "./.git/*" -iname "*.png" | head -n 1)
-          if [ -n "$FOUND" ]; then
-            mkdir -p assets/icon
-            cp "$FOUND" assets/icon/app_icon.png || true
-          else
-            sed -i '/app_icon.png/d' pubspec.yaml
-            sed -i '/assets:/d' pubspec.yaml
-          fi
           flutter pub get
           if [ -f assets/icon/app_icon.png ]; then
             dart run flutter_launcher_icons || true
