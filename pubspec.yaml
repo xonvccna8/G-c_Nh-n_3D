@@ -1,0 +1,33 @@
+name: goc_nhin_3d
+description: "Góc nhìn 3D - Mô phỏng 3D thuần Flutter & Xử lí tình huống thật."
+publish_to: 'none'
+version: 3.0.0+3
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  audioplayers: ^6.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/app_icon.png
+    - assets/real_poster.jpg
+    - assets/real_audio.m4a
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#0A1349"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
